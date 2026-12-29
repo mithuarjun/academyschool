@@ -4,12 +4,21 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
+  Clock,
   Database,
+  Flame,
   Play,
   Timer,
   Upload,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import {
+  formatStudyDuration,
+  getCurrentStreak,
+  getLast7Days,
+  getTodayKey,
+  type StudyLog,
+} from '../services/studyTracker';
 import {
   CATEGORY_META,
   MCQ_CATEGORIES,
@@ -26,6 +35,9 @@ interface DashboardProps {
   attempts: QuizAttempt[];
   mistakeIds: string[];
   bookmarkIds: string[];
+  studyLog: StudyLog;
+  dailyGoalMins: number;
+  onChangeDailyGoal: (mins: number) => void;
   onQuickStart: (source: QuizSource, mode: QuizMode, category?: MCQCategory, topic?: string) => void;
   onNavigate: (tab: AppTab) => void;
 }
@@ -35,9 +47,18 @@ export function Dashboard({
   attempts,
   mistakeIds,
   bookmarkIds,
+  studyLog,
+  dailyGoalMins,
+  onChangeDailyGoal,
   onQuickStart,
   onNavigate,
 }: DashboardProps) {
+  const todaySeconds = studyLog[getTodayKey()] ?? 0;
+  const goalSeconds = Math.max(60, dailyGoalMins * 60);
+  const goalPct = Math.min(100, Math.round((todaySeconds / goalSeconds) * 100));
+  const streakDays = getCurrentStreak(studyLog);
+  const last7 = getLast7Days(studyLog);
+  const maxDaySeconds = Math.max(goalSeconds, ...last7.map((d) => d.seconds), 60);
   const totalQuestions = questions.length;
   const totalAnswered = attempts.reduce((sum, a) => sum + a.answeredCount, 0);
   const totalCorrect = attempts.reduce((sum, a) => sum + a.correctCount, 0);
@@ -185,6 +206,71 @@ export function Dashboard({
             {bookmarkIds.length > 0 ? 'Tap to practice saved items' : 'Star tricky questions'}
           </p>
         </button>
+      </section>
+
+      {/* Daily Study Hour Tracker */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Clock className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Daily Study Tracker</h2>
+              <p className="text-xs text-slate-500">
+                Today: <strong className="text-slate-900">{formatStudyDuration(todaySeconds)}</strong> /{' '}
+                {formatStudyDuration(goalSeconds)} ({goalPct}%)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700 ring-1 ring-orange-200">
+              <Flame className="h-3.5 w-3.5" />
+              {streakDays}d streak
+            </span>
+            <select
+              value={dailyGoalMins}
+              onChange={(e) => onChangeDailyGoal(Number(e.target.value))}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
+              aria-label="Daily study goal"
+            >
+              <option value={30}>Goal: 30m</option>
+              <option value={60}>Goal: 1h</option>
+              <option value={120}>Goal: 2h</option>
+              <option value={180}>Goal: 3h</option>
+              <option value={240}>Goal: 4h</option>
+              <option value={360}>Goal: 6h</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-indigo-600 transition-all duration-500"
+            style={{ width: `${goalPct}%` }}
+          />
+        </div>
+
+        <div className="mt-4 grid grid-cols-7 gap-2 text-center">
+          {last7.map((d) => {
+            const pct = Math.max(4, Math.round((d.seconds / maxDaySeconds) * 100));
+            return (
+              <div key={d.key} className="flex flex-col items-center gap-1">
+                <div className="flex h-12 w-full items-end justify-center rounded-lg bg-slate-50 px-1 pt-1">
+                  <div
+                    className={`w-full max-w-[18px] rounded-t-sm transition-all ${
+                      d.label === 'Today' ? 'bg-indigo-600' : d.seconds > 0 ? 'bg-emerald-500' : 'bg-slate-200'
+                    }`}
+                    style={{ height: `${pct}%` }}
+                    title={`${d.label}: ${formatStudyDuration(d.seconds)}`}
+                  />
+                </div>
+                <span className="text-[10px] font-medium text-slate-500">{d.label}</span>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* Study Categories */}

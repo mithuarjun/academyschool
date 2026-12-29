@@ -20,6 +20,13 @@ import {
   saveQuestions,
   saveSettings,
 } from './services/storage';
+import {
+  addStudySeconds,
+  loadDailyGoalMinutes,
+  loadStudyLog,
+  saveDailyGoalMinutes,
+  type StudyLog,
+} from './services/studyTracker';
 import { SettingsView } from './components/SettingsView';
 import type {
   AppSettings,
@@ -63,6 +70,8 @@ export function App() {
   const [bookmarkIds, setBookmarkIds] = useState<string[]>(() => loadBookmarks());
   const [mistakeIds, setMistakeIds] = useState<string[]>(() => loadMistakes());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [studyLog, setStudyLog] = useState<StudyLog>(() => loadStudyLog());
+  const [dailyGoalMins, setDailyGoalMins] = useState<number>(() => loadDailyGoalMinutes());
 
   const [setupRequest, setSetupRequest] = useState<SetupRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ActiveQuizSession | null>(null);
@@ -73,6 +82,17 @@ export function App() {
   useEffect(() => saveBookmarks(bookmarkIds), [bookmarkIds]);
   useEffect(() => saveMistakes(mistakeIds), [mistakeIds]);
   useEffect(() => saveSettings(settings), [settings]);
+  useEffect(() => saveDailyGoalMinutes(dailyGoalMins), [dailyGoalMins]);
+
+  // Auto-track active study time while the app is open & visible (saves every 10s)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setStudyLog(addStudySeconds(10));
+      }
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handleToggleBookmark = useCallback((id: string) => {
     setBookmarkIds((prev) =>
@@ -211,6 +231,9 @@ export function App() {
                 attempts={attempts}
                 mistakeIds={mistakeIds}
                 bookmarkIds={bookmarkIds}
+                studyLog={studyLog}
+                dailyGoalMins={dailyGoalMins}
+                onChangeDailyGoal={setDailyGoalMins}
                 onQuickStart={(source, mode, category, topic) =>
                   setSetupRequest({ source, mode, category, topic })
                 }
