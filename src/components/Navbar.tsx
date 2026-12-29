@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  BookText,
   Clock,
   LayoutDashboard,
   Settings,
@@ -18,7 +19,8 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+  { id: 'notes', label: 'Notes', icon: BookText },
   { id: 'import', label: 'Import & AI', icon: Upload },
   { id: 'mistakes', label: 'Mistakes', icon: AlertCircle },
   { id: 'history', label: 'History', icon: Clock },
@@ -43,7 +45,7 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="safe-top sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           {/* Brand */}
           <button
@@ -120,7 +122,7 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur md:hidden"
+        className="safe-bottom fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur md:hidden"
         aria-label="Mobile navigation"
       >
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
@@ -142,7 +144,9 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
                   </span>
                 )}
               </div>
-              <span>{label === 'Import & AI' ? 'Import' : label}</span>
+              <span>
+                {label === 'Import & AI' ? 'Import' : label}
+              </span>
             </button>
           );
         })}

@@ -4,6 +4,7 @@ import { HistoryView } from './components/HistoryView';
 import { ImportView } from './components/ImportView';
 import { MistakesView } from './components/MistakesView';
 import { Navbar } from './components/Navbar';
+import { NotesView } from './components/NotesView';
 import { QuizPlayer } from './components/QuizPlayer';
 import { QuizSetupModal } from './components/QuizSetupModal';
 import {
@@ -214,6 +215,14 @@ export function App() {
                   setSetupRequest({ source, mode, category, topic })
                 }
                 onNavigate={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'notes' && (
+              <NotesView
+                onPracticeCategory={(category) =>
+                  setSetupRequest({ source: 'category', mode: 'study', category })
+                }
               />
             )}
 

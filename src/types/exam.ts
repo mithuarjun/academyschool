@@ -138,4 +138,23 @@ export interface ValidationResult {
   errors: string[];
 }
 
-export type AppTab = 'dashboard' | 'import' | 'mistakes' | 'history' | 'settings';
+export type AppTab = 'dashboard' | 'notes' | 'import' | 'mistakes' | 'history' | 'settings';
+
+export interface CSNoteTable {
+  headers: string[];
+  rows: string[][];
+}
+
+export interface CSNote {
+  id: string;
+  category: MCQCategory;
+  subject: string;
+  title: string;
+  sourceBook: string;
+  summary: string;
+  keyPoints: string[];
+  formulaOrCode?: string;
+  table?: CSNoteTable;
+  examTraps: string[];
+  keywords: string[];
+}

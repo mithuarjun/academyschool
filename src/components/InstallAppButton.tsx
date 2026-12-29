@@ -12,11 +12,15 @@ export function InstallAppButton() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
+    const win = window as Window & {
+      Capacitor?: { isNativePlatform?: () => boolean };
+      navigator: Navigator & { standalone?: boolean };
+    };
+    const isNativeCapacitor = Boolean(win.Capacitor?.isNativePlatform?.());
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
-      // @ts-expect-error Safari iOS standalone flag
-      window.navigator.standalone === true;
-    if (isStandalone) {
+      win.navigator.standalone === true;
+    if (isNativeCapacitor || isStandalone) {
       setInstalled(true);
     }
 
