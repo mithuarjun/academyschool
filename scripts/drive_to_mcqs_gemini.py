@@ -96,18 +96,18 @@ def load_json_list(path: Path) -> list[Any]:
     return []
 
 
-def extract_pdf_text(pdf_path: Path, max_chars: int = 30000) -> str:
+def extract_pdf_chunks(pdf_path: Path, chunk_size: int = 12000, max_chunks: int = 10) -> list[str]:
     reader = PdfReader(str(pdf_path))
     parts: list[str] = []
-    total = 0
     for page in reader.pages:
         txt = (page.extract_text() or "").strip()
         if txt:
             parts.append(txt)
-            total += len(txt)
-            if total >= max_chars:
-                break
-    return re.sub(r"\s+", " ", " ".join(parts))[:max_chars]
+    full = re.sub(r"\s+", " ", " ".join(parts)).strip()
+    if len(full) < 200:
+        return []
+    chunks = [full[i : i + chunk_size] for i in range(0, len(full), chunk_size)]
+    return [c for c in chunks[:max_chunks] if len(c) >= 200]
 
 
 def infer_category(name: str, fallback: str) -> str:
@@ -208,8 +208,9 @@ def main() -> None:
     parser.add_argument("--local-dir", default="", help="Local directory containing PDFs")
     parser.add_argument("--category", default="BPSC", choices=VALID_CATEGORIES)
     parser.add_argument("--model", default="gemini-helium")
-    parser.add_argument("--count", type=int, default=10, help="MCQs per PDF")
-    parser.add_argument("--limit", type=int, default=2, help="Max new PDFs per daily run")
+    parser.add_argument("--count", type=int, default=20, help="MCQs per PDF chunk")
+    parser.add_argument("--max-chunks", type=int, default=5, help="Max chunks per PDF (e.g. 5 chunks x 20 = 100 MCQs/PDF)")
+    parser.add_argument("--limit", type=int, default=3, help="Max new PDFs per daily run")
     args = parser.parse_args()
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -238,24 +239,31 @@ def main() -> None:
 
     for pdf_path in unread:
         print(f"Processing: {pdf_path.name}")
-        text = extract_pdf_text(pdf_path)
-        if len(text) < 200:
+        chunks = extract_pdf_chunks(pdf_path, max_chunks=max(1, args.max_chunks))
+        if not chunks:
             print("  ! Skipping (too little selectable text).")
             continue
         cat = infer_category(pdf_path.name, args.category)
         topic = pdf_path.stem.replace("_", " ").replace("-", " ").strip()
-        mcqs = generate_mcqs(client, args.model, text, cat, topic, args.count)
-        new_items = [m for m in mcqs if m["id"] not in existing_ids]
-        for m in new_items:
-            existing_ids.add(m["id"])
-        existing.extend(new_items)
-        added += len(new_items)
-        processed.add(pdf_path.name)
-        print(f"  + Added {len(new_items)} MCQs [{cat}]")
+        pdf_added = 0
+        for ci, chunk in enumerate(chunks, start=1):
+            try:
+                mcqs = generate_mcqs(client, args.model, chunk, cat, topic, args.count)
+                new_items = [m for m in mcqs if m["id"] not in existing_ids]
+                for m in new_items:
+                    existing_ids.add(m["id"])
+                existing.extend(new_items)
+                added += len(new_items)
+                pdf_added += len(new_items)
+                print(f"  Chunk {ci}/{len(chunks)}: +{len(new_items)} MCQs [{cat}]")
+            except Exception as exc:
+                print(f"  ! Chunk {ci}/{len(chunks)} error: {exc}")
+        if pdf_added > 0:
+            processed.add(pdf_path.name)
 
     OUT_JSON.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
     STATE_FILE.write_text(json.dumps(sorted(processed), indent=2), encoding="utf-8")
-    print(f"\nDone! Added {added} new MCQs -> {OUT_JSON} (total synced: {len(existing)})")
+    print(f"\nDone! Added {added} new MCQs -> {OUT_JSON} (progress: {len(existing)} / 10,000 synced)")
 
 
 if __name__ == "__main__":

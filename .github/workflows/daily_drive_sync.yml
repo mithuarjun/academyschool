@@ -17,7 +17,15 @@ on:
       limit:
         description: 'Max new PDFs to process today'
         required: false
-        default: '2'
+        default: '3'
+      count:
+        description: 'MCQs to generate per PDF chunk'
+        required: false
+        default: '20'
+      max_chunks:
+        description: 'Max chunks per PDF (5 x 20 = 100 MCQs/PDF)'
+        required: false
+        default: '5'
 
 permissions:
   contents: write
@@ -44,8 +52,9 @@ jobs:
           python scripts/drive_to_mcqs_gemini.py \
             --folder-url "${{ github.event.inputs.folder_url || 'https://drive.google.com/drive/folders/1RoXVcjJyI68m-hOyiHUIDU0YKr1BxcA4' }}" \
             --category "${{ github.event.inputs.category || 'BPSC' }}" \
-            --limit "${{ github.event.inputs.limit || '2' }}" \
-            --count 10
+            --limit "${{ github.event.inputs.limit || '3' }}" \
+            --count "${{ github.event.inputs.count || '20' }}" \
+            --max-chunks "${{ github.event.inputs.max_chunks || '5' }}"
 
       - name: Commit newly generated MCQs
         run: |
