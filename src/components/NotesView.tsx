@@ -209,7 +209,7 @@ export function NotesView({ onPracticeCategory }: NotesViewProps) {
 
                 {isOpen && (
                   <div className="space-y-4 border-t border-slate-100 bg-slate-50/50 p-4 sm:p-5">
-                    <p className="text-sm leading-relaxed text-slate-700">{note.summary}</p>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{note.summary}</p>
 
                     {/* Key points */}
                     <div>

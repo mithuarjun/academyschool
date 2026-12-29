@@ -185,7 +185,7 @@ export function MistakesView({
                   </button>
                 </div>
 
-                <h3 className="mt-3 text-base font-semibold text-slate-900">{q.question}</h3>
+                <h3 className="mt-3 whitespace-pre-line text-base font-semibold text-slate-900">{q.question}</h3>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {q.options.map((opt, idx) => (
@@ -207,7 +207,7 @@ export function MistakesView({
                     <Lightbulb className="h-3.5 w-3.5" />
                     Why this answer is correct
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-700">{q.explanation}</p>
+                  <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{q.explanation}</p>
                 </div>
               </article>
             );

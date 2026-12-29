@@ -323,7 +323,7 @@ export function QuizPlayer({
                   </span>
                 </div>
 
-                <p className="mt-3 text-base font-semibold text-slate-900">{q.question}</p>
+                <p className="mt-3 whitespace-pre-line text-base font-semibold text-slate-900">{q.question}</p>
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {q.options.map((opt, idx) => {
@@ -350,7 +350,7 @@ export function QuizPlayer({
                     <Lightbulb className="h-3.5 w-3.5" />
                     Why this answer is correct
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-700">{q.explanation}</p>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-700">{q.explanation}</p>
                 </div>
               </article>
             );
@@ -490,7 +490,7 @@ export function QuizPlayer({
           </div>
         </div>
 
-        <h2 className="mt-5 text-lg font-semibold leading-snug text-slate-900 sm:text-xl">
+        <h2 className="mt-5 whitespace-pre-line text-lg font-semibold leading-snug text-slate-900 sm:text-xl">
           {currentQuestion.question}
         </h2>
 
@@ -563,7 +563,7 @@ export function QuizPlayer({
                   : `Answer: ${LETTERS[currentQuestion.correctIndex]}`}
               </span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-800">
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">
               {currentQuestion.explanation}
             </p>
           </div>

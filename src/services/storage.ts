@@ -48,15 +48,17 @@ export function loadQuestions(): MCQQuestion[] {
     safeWrite(KEYS.questions, ALL_BUILTIN_QUESTIONS);
     return ALL_BUILTIN_QUESTIONS;
   }
-  // Automatically add any new built-in questions not yet present, keeping user imports intact
-  const existingIds = new Set(stored.map((q) => q.id));
+  // Keep user-imported questions intact, while adding new built-in MCQs
+  // and refreshing built-in GK GS questions so bilingual Hindi/English updates apply immediately.
+  const builtinMap = new Map(ALL_BUILTIN_QUESTIONS.map((q) => [q.id, q]));
+  const updated = stored.map((q) =>
+    q.id.startsWith('gkgs_') && builtinMap.has(q.id) ? builtinMap.get(q.id)! : q
+  );
+  const existingIds = new Set(updated.map((q) => q.id));
   const missingStarters = ALL_BUILTIN_QUESTIONS.filter((q) => !existingIds.has(q.id));
-  if (missingStarters.length > 0) {
-    const merged = [...stored, ...missingStarters];
-    safeWrite(KEYS.questions, merged);
-    return merged;
-  }
-  return stored;
+  const merged = missingStarters.length > 0 ? [...updated, ...missingStarters] : updated;
+  safeWrite(KEYS.questions, merged);
+  return merged;
 }
 
 export function saveQuestions(questions: MCQQuestion[]): void {
