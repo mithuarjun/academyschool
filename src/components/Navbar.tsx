@@ -55,19 +55,19 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
           >
             <img
               src="/logo.png"
-              alt="MyExam logo"
+              alt="Academy School logo"
               className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-slate-200"
             />
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold tracking-tight text-slate-900">
-                  MyExam
+                  Academy School
                 </span>
-                <span className="hidden rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700 sm:inline-block">
-                  Learning Hub
+                <span className="hidden rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-700 sm:inline-block">
+                  BPSC Prep
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500">BPSC TRE PGT CS • Offline PWA</p>
+              <p className="text-[11px] text-slate-500">BPSC TRE CS &amp; GK/GS • Offline</p>
             </div>
           </button>
 

@@ -77,11 +77,11 @@ export function InstallAppButton() {
               <div className="flex items-center gap-2.5">
                 <img
                   src="/logo.png"
-                  alt="MyExam logo"
+                  alt="Academy School logo"
                   className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-xs ring-1 ring-slate-200"
                 />
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Install MyExam on Phone</h3>
+                  <h3 className="text-base font-bold text-slate-900">Install Academy School</h3>
                   <p className="text-xs text-slate-500">Works 100% offline like a native app</p>
                 </div>
               </div>

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CS_NOTES } from '../data/csNotes';
+import { GK_GS_NOTES } from '../data/gkGsNotes';
 import {
   CATEGORY_META,
   type CSNote,
@@ -21,8 +22,11 @@ interface NotesViewProps {
   onPracticeCategory: (category: MCQCategory) => void;
 }
 
+const ALL_NOTES: CSNote[] = [...CS_NOTES, ...GK_GS_NOTES];
+
 const NOTE_CATEGORIES: ('ALL' | MCQCategory)[] = [
   'ALL',
+  'GK GS',
   'BPSC',
   'PW Notes',
   'ALGORITHAMS STET',
@@ -33,13 +37,16 @@ const NOTE_CATEGORIES: ('ALL' | MCQCategory)[] = [
 ];
 
 export function NotesView({ onPracticeCategory }: NotesViewProps) {
+  const [section, setSection] = useState<'all' | 'cs' | 'gkgs'>('all');
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | MCQCategory>('ALL');
   const [expandedId, setExpandedId] = useState<string>(CS_NOTES[0]?.id ?? '');
 
   const filteredNotes = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CS_NOTES.filter((note) => {
+    return ALL_NOTES.filter((note) => {
+      if (section === 'cs' && note.category === 'GK GS') return false;
+      if (section === 'gkgs' && note.category !== 'GK GS') return false;
       if (selectedCategory !== 'ALL' && note.category !== selectedCategory) return false;
       if (!q) return true;
       const haystack = [
@@ -56,7 +63,7 @@ export function NotesView({ onPracticeCategory }: NotesViewProps) {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [query, selectedCategory]);
+  }, [section, query, selectedCategory]);
 
   const toggleExpand = (note: CSNote) => {
     setExpandedId((prev) => (prev === note.id ? '' : note.id));
@@ -69,18 +76,45 @@ export function NotesView({ onPracticeCategory }: NotesViewProps) {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
             <Sparkles className="h-3 w-3" />
-            Offline CS Encyclopedia
+            Academy School Offline Encyclopedia
           </div>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            Topic Notes &amp; Quick Revision
+            Structured Notes: CS &amp; GK/GS
           </h1>
           <p className="text-sm text-slate-500">
-            Search any Computer Science concept from IGNOU, PW Notes, Algorithm Analysis, Mark Lutz Python, IT 402 &amp; Semesters.
+            Search any Computer Science or GK/GS topic (Polity, History, Geography, Science, Maths, Reasoning, Bihar GK).
           </p>
         </div>
         <span className="text-xs font-semibold text-slate-500">
           {filteredNotes.length} {filteredNotes.length === 1 ? 'topic' : 'topics'} found
         </span>
+      </div>
+
+      {/* Section Switcher: All | Computer Science | GK & GS */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 p-1">
+        {(
+          [
+            { id: 'all', label: `All (${ALL_NOTES.length})` },
+            { id: 'cs', label: `CS Notes (${CS_NOTES.length})` },
+            { id: 'gkgs', label: `GK & GS (${GK_GS_NOTES.length})` },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setSection(tab.id);
+              setSelectedCategory('ALL');
+            }}
+            className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+              section === tab.id
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Search Bar */}
@@ -90,7 +124,7 @@ export function NotesView({ onPracticeCategory }: NotesViewProps) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search any topic (e.g., BCNF, Dijkstra, Paging, LEGB, Subnetting, K-Map, Goal Seek...)"
+          placeholder="Search any topic (e.g., Article 32, Champaran, Kosi, BCNF, Dijkstra, Paging, LEGB...)"
           className="w-full rounded-2xl border border-slate-300 bg-white py-3 pr-10 pl-10 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
         {query && (

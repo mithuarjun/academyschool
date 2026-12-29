@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['logo.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'MyExam — Learning Hub (BPSC TRE PGT CS)',
-        short_name: 'MyExam',
-        description: 'Offline-first BPSC TRE PGT Computer Science exam prep app by Learning Hub.',
+        name: 'Academy School — BPSC TRE PGT CS & GK GS',
+        short_name: 'Academy School',
+        description: 'Offline-first BPSC TRE PGT Computer Science & GK/GS preparation app by Academy School.',
         theme_color: '#1d4ed8',
         background_color: '#f8fafc',
         display: 'standalone',

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'app.learninghub.myexam',
-  appName: 'MyExam',
+  appName: 'Academy School',
   webDir: 'dist',
   android: {
     allowMixedContent: true,

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MyExam</string>
-    <string name="title_activity_main">MyExam</string>
+    <string name="app_name">Academy School</string>
+    <string name="title_activity_main">Academy School</string>
     <string name="package_name">app.learninghub.myexam</string>
     <string name="custom_url_scheme">app.learninghub.myexam</string>
 </resources>
