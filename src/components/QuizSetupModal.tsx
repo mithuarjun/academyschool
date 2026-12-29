@@ -16,6 +16,7 @@ interface QuizSetupModalProps {
   initialSource: QuizSource;
   initialMode: QuizMode;
   initialCategory?: MCQCategory;
+  initialTopic?: string;
   onClose: () => void;
   onStart: (config: QuizConfig) => void;
 }
@@ -27,13 +28,14 @@ export function QuizSetupModal({
   initialSource,
   initialMode,
   initialCategory,
+  initialTopic,
   onClose,
   onStart,
 }: QuizSetupModalProps) {
   const [source, setSource] = useState<QuizSource>(initialSource);
   const [mode, setMode] = useState<QuizMode>(initialMode);
   const [category, setCategory] = useState<MCQCategory>(initialCategory ?? 'BPSC');
-  const [topic, setTopic] = useState<string>('__ALL__');
+  const [topic, setTopic] = useState<string>(initialTopic ?? '__ALL__');
   const [shuffle, setShuffle] = useState<boolean>(true);
 
   const sourceQuestions = useMemo(() => {

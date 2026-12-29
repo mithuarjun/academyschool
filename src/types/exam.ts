@@ -1,5 +1,6 @@
 export const MCQ_CATEGORIES = [
   'BPSC',
+  'GK GS',
   'PW Notes',
   'ALGORITHAMS STET',
   'IT 402',
@@ -21,6 +22,14 @@ export const CATEGORY_META: Record<
     bg: 'bg-indigo-50',
     border: 'border-indigo-200',
     badge: 'bg-indigo-600',
+  },
+  'GK GS': {
+    label: 'GK GS',
+    subtitle: 'Geography, History, Polity, Science, Maths, Reasoning & GK',
+    color: 'text-orange-700',
+    bg: 'bg-orange-50',
+    border: 'border-orange-200',
+    badge: 'bg-orange-600',
   },
   'PW Notes': {
     label: 'PW Notes',

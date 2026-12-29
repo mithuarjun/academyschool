@@ -1,10 +1,12 @@
 import { DRIVE_RESEARCHED_QUESTIONS } from '../data/driveResearchedQuestions';
+import { GK_GS_QUESTIONS } from '../data/gkGsQuestions';
 import { SAMPLE_QUESTIONS } from '../data/sampleQuestions';
 import type { AppSettings, MCQQuestion, QuizAttempt } from '../types/exam';
 
 const ALL_BUILTIN_QUESTIONS: MCQQuestion[] = [
   ...SAMPLE_QUESTIONS,
   ...DRIVE_RESEARCHED_QUESTIONS,
+  ...GK_GS_QUESTIONS,
 ];
 
 const KEYS = {

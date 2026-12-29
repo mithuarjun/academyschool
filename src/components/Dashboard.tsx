@@ -9,6 +9,7 @@ import {
   Timer,
   Upload,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import {
   CATEGORY_META,
   MCQ_CATEGORIES,
@@ -25,7 +26,7 @@ interface DashboardProps {
   attempts: QuizAttempt[];
   mistakeIds: string[];
   bookmarkIds: string[];
-  onQuickStart: (source: QuizSource, mode: QuizMode, category?: MCQCategory) => void;
+  onQuickStart: (source: QuizSource, mode: QuizMode, category?: MCQCategory, topic?: string) => void;
   onNavigate: (tab: AppTab) => void;
 }
 
@@ -43,6 +44,17 @@ export function Dashboard({
   const overallAccuracy =
     totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : null;
 
+  const [chapterCategory, setChapterCategory] = useState<MCQCategory>('BPSC');
+
+  const chaptersForCategory = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const q of questions) {
+      if (q.category !== chapterCategory) continue;
+      map.set(q.topic, (map.get(q.topic) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [questions, chapterCategory]);
+
   const categoryCounts = MCQ_CATEGORIES.reduce<Record<MCQCategory, number>>(
     (acc, cat) => {
       acc[cat] = questions.filter((q) => q.category === cat).length;
@@ -50,6 +62,7 @@ export function Dashboard({
     },
     {
       BPSC: 0,
+      'GK GS': 0,
       'PW Notes': 0,
       'ALGORITHAMS STET': 0,
       'IT 402': 0,
@@ -222,6 +235,45 @@ export function Dashboard({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Chapter-wise Practice Browser */}
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Chapter-wise MCQ Practice</h2>
+            <p className="text-sm text-slate-500">
+              Pick any subject folder and jump straight into a single chapter.
+            </p>
+          </div>
+          <select
+            value={chapterCategory}
+            onChange={(e) => setChapterCategory(e.target.value as MCQCategory)}
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          >
+            {MCQ_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat} ({categoryCounts[cat]})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {chaptersForCategory.map(([topic, count]) => (
+            <button
+              key={topic}
+              type="button"
+              onClick={() => onQuickStart('category', 'study', chapterCategory, topic)}
+              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50"
+            >
+              <span className="truncate text-xs font-semibold text-slate-800">{topic}</span>
+              <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-slate-200">
+                {count}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 

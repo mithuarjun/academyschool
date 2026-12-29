@@ -44,6 +44,7 @@ except ImportError:
 
 VALID_CATEGORIES = [
     "BPSC",
+    "GK GS",
     "PW Notes",
     "ALGORITHAMS STET",
     "IT 402",
@@ -62,6 +63,8 @@ def infer_category(file_path: Path, root: Path) -> str:
 
     if "python" in name or "mark lutz" in name:
         return "Python"
+    if "gk gs" in rel or any(s in rel for s in ["geography", "history", "polity", "reasoning", "science", "maths"]):
+        return "GK GS"
     if "algoritham" in rel or "algorithm" in rel or "stet" in rel:
         return "ALGORITHAMS STET"
     if "pw notes" in rel or "physics wallah" in rel:

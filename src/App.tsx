@@ -52,6 +52,7 @@ interface SetupRequest {
   source: QuizSource;
   mode: QuizMode;
   category?: MCQCategory;
+  topic?: string;
 }
 
 export function App() {
@@ -209,8 +210,8 @@ export function App() {
                 attempts={attempts}
                 mistakeIds={mistakeIds}
                 bookmarkIds={bookmarkIds}
-                onQuickStart={(source, mode, category) =>
-                  setSetupRequest({ source, mode, category })
+                onQuickStart={(source, mode, category, topic) =>
+                  setSetupRequest({ source, mode, category, topic })
                 }
                 onNavigate={setActiveTab}
               />
@@ -266,6 +267,7 @@ export function App() {
           initialSource={setupRequest.source}
           initialMode={setupRequest.mode}
           initialCategory={setupRequest.category}
+          initialTopic={setupRequest.topic}
           onClose={() => setSetupRequest(null)}
           onStart={handleStartQuizFromConfig}
         />
