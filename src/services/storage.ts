@@ -1,14 +1,20 @@
+import dailySyncedRaw from '../data/dailySyncedQuestions.json';
 import { DRIVE_RESEARCHED_QUESTIONS } from '../data/driveResearchedQuestions';
 import { GK_GS_QUESTIONS } from '../data/gkGsQuestions';
 import { IGNOU_EBOOKS_QUESTIONS } from '../data/ignouEbooksQuestions';
 import { SAMPLE_QUESTIONS } from '../data/sampleQuestions';
 import type { AppSettings, MCQQuestion, QuizAttempt } from '../types/exam';
 
+const DAILY_SYNCED_QUESTIONS = Array.isArray(dailySyncedRaw)
+  ? (dailySyncedRaw as MCQQuestion[])
+  : [];
+
 const ALL_BUILTIN_QUESTIONS: MCQQuestion[] = [
   ...SAMPLE_QUESTIONS,
   ...DRIVE_RESEARCHED_QUESTIONS,
   ...GK_GS_QUESTIONS,
   ...IGNOU_EBOOKS_QUESTIONS,
+  ...DAILY_SYNCED_QUESTIONS,
 ];
 
 const KEYS = {

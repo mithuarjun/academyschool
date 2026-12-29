@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { HistoryView } from './components/HistoryView';
-import { ImportView } from './components/ImportView';
 import { MistakesView } from './components/MistakesView';
 import { Navbar } from './components/Navbar';
 import { NotesView } from './components/NotesView';
@@ -12,13 +11,10 @@ import {
   loadBookmarks,
   loadMistakes,
   loadQuestions,
-  loadSettings,
-  resetAllData,
   saveAttempts,
   saveBookmarks,
   saveMistakes,
   saveQuestions,
-  saveSettings,
 } from './services/storage';
 import {
   addStudySeconds,
@@ -27,9 +23,7 @@ import {
   saveDailyGoalMinutes,
   type StudyLog,
 } from './services/studyTracker';
-import { SettingsView } from './components/SettingsView';
 import type {
-  AppSettings,
   AppTab,
   MCQCategory,
   MCQQuestion,
@@ -65,26 +59,24 @@ interface SetupRequest {
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
-  const [questions, setQuestions] = useState<MCQQuestion[]>(() => loadQuestions());
+  const [questions] = useState<MCQQuestion[]>(() => loadQuestions());
   const [attempts, setAttempts] = useState<QuizAttempt[]>(() => loadAttempts());
   const [bookmarkIds, setBookmarkIds] = useState<string[]>(() => loadBookmarks());
   const [mistakeIds, setMistakeIds] = useState<string[]>(() => loadMistakes());
-  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [studyLog, setStudyLog] = useState<StudyLog>(() => loadStudyLog());
   const [dailyGoalMins, setDailyGoalMins] = useState<number>(() => loadDailyGoalMinutes());
 
   const [setupRequest, setSetupRequest] = useState<SetupRequest | null>(null);
   const [activeSession, setActiveSession] = useState<ActiveQuizSession | null>(null);
 
-  // Sync changes to localStorage
+  // Sync local state to localStorage
   useEffect(() => saveQuestions(questions), [questions]);
   useEffect(() => saveAttempts(attempts), [attempts]);
   useEffect(() => saveBookmarks(bookmarkIds), [bookmarkIds]);
   useEffect(() => saveMistakes(mistakeIds), [mistakeIds]);
-  useEffect(() => saveSettings(settings), [settings]);
   useEffect(() => saveDailyGoalMinutes(dailyGoalMins), [dailyGoalMins]);
 
-  // Auto-track active study time while the app is open & visible (saves every 10s)
+  // Auto-track active study time while app is visible (saves every 10s)
   useEffect(() => {
     const id = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -98,35 +90,6 @@ export function App() {
     setBookmarkIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  }, []);
-
-  const handleAddQuestions = useCallback((incoming: MCQQuestion[], replace = false): number => {
-    if (replace) {
-      setQuestions(incoming);
-      return incoming.length;
-    }
-
-    let addedCount = 0;
-    setQuestions((prev) => {
-      const existingIds = new Set(prev.map((q) => q.id));
-      const existingPrompts = new Set(prev.map((q) => q.question.trim().toLowerCase()));
-      const fresh: MCQQuestion[] = [];
-
-      for (const q of incoming) {
-        const promptKey = q.question.trim().toLowerCase();
-        if (existingIds.has(q.id) || existingPrompts.has(promptKey)) {
-          continue;
-        }
-        existingIds.add(q.id);
-        existingPrompts.add(promptKey);
-        fresh.push(q);
-      }
-
-      addedCount = fresh.length;
-      return fresh.length > 0 ? [...fresh, ...prev] : prev;
-    });
-
-    return addedCount;
   }, []);
 
   const handleStartQuizFromConfig = useCallback(
@@ -188,17 +151,6 @@ export function App() {
     });
   }, []);
 
-  const handleResetAll = useCallback(() => {
-    resetAllData();
-    setQuestions(loadQuestions());
-    setAttempts([]);
-    setBookmarkIds([]);
-    setMistakeIds([]);
-    setSettings(loadSettings());
-    setActiveSession(null);
-    setActiveTab('dashboard');
-  }, []);
-
   return (
     <div className="min-h-screen bg-slate-50 pb-20 md:pb-8">
       <Navbar
@@ -210,7 +162,7 @@ export function App() {
         mistakeCount={mistakeIds.length}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
         {activeSession ? (
           <QuizPlayer
             questions={activeSession.questions}
@@ -243,18 +195,10 @@ export function App() {
 
             {activeTab === 'notes' && (
               <NotesView
-                onPracticeCategory={(category) =>
-                  setSetupRequest({ source: 'category', mode: 'study', category })
-                }
-              />
-            )}
-
-            {activeTab === 'import' && (
-              <ImportView
                 questions={questions}
-                settings={settings}
-                onAddQuestions={handleAddQuestions}
-                onOpenSettings={() => setActiveTab('settings')}
+                onPracticeCategory={(category, topic) =>
+                  setSetupRequest({ source: 'category', mode: 'study', category, topic })
+                }
               />
             )}
 
@@ -276,15 +220,6 @@ export function App() {
               <HistoryView
                 attempts={attempts}
                 onClearHistory={() => setAttempts([])}
-              />
-            )}
-
-            {activeTab === 'settings' && (
-              <SettingsView
-                settings={settings}
-                questions={questions}
-                onSaveSettings={setSettings}
-                onResetAll={handleResetAll}
               />
             )}
           </>

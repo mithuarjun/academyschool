@@ -138,7 +138,7 @@ export interface ValidationResult {
   errors: string[];
 }
 
-export type AppTab = 'dashboard' | 'notes' | 'import' | 'mistakes' | 'history' | 'settings';
+export type AppTab = 'dashboard' | 'notes' | 'mistakes' | 'history';
 
 export interface CSNoteTable {
   headers: string[];

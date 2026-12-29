@@ -3,8 +3,6 @@ import {
   BookText,
   Clock,
   LayoutDashboard,
-  Settings,
-  Upload,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -21,10 +19,8 @@ interface NavbarProps {
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
   { id: 'notes', label: 'Notes', icon: BookText },
-  { id: 'import', label: 'Import & AI', icon: Upload },
   { id: 'mistakes', label: 'Mistakes', icon: AlertCircle },
   { id: 'history', label: 'History', icon: Clock },
-  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
@@ -98,7 +94,7 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
             })}
           </nav>
 
-          {/* Install + Offline status pill */}
+          {/* Install (PWA only) + Offline status pill */}
           <div className="flex items-center gap-2">
             <InstallAppButton />
             <div
@@ -107,22 +103,17 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
-              title={
-                online
-                  ? 'Online — Gemini AI MCQ generation available. All study data stays local.'
-                  : 'Offline mode — Study, Exam, Mistakes Review, and JSON imports work fully offline.'
-              }
             >
               {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              <span>{online ? 'Local Ready' : 'Offline Mode'}</span>
+              <span>{online ? 'Ready Offline' : 'Offline Mode'}</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile bottom tab bar */}
+      {/* Mobile bottom tab bar (4 clean tabs!) */}
       <nav
-        className="safe-bottom fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur md:hidden"
+        className="safe-bottom fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur md:hidden"
         aria-label="Mobile navigation"
       >
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
@@ -132,7 +123,7 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
               key={id}
               type="button"
               onClick={() => onTabChange(id)}
-              className={`relative flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-medium transition-colors ${
+              className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
                 isActive ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -144,9 +135,7 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
                   </span>
                 )}
               </div>
-              <span>
-                {label === 'Import & AI' ? 'Import' : label}
-              </span>
+              <span>{label}</span>
             </button>
           );
         })}
