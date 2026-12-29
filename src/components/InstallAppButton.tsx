@@ -72,9 +72,9 @@ export function InstallAppButton() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo.jpg"
-                  alt="Learning Hub logo"
-                  className="h-10 w-10 rounded-xl object-cover shadow-xs"
+                  src="/logo.png"
+                  alt="MyExam logo"
+                  className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-xs ring-1 ring-slate-200"
                 />
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Install MyExam on Phone</h3>

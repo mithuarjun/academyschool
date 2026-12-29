@@ -52,9 +52,9 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
             className="flex items-center gap-2.5 text-left"
           >
             <img
-              src="/logo.jpg"
-              alt="Learning Hub logo"
-              className="h-10 w-10 rounded-xl object-cover shadow-sm ring-1 ring-slate-200"
+              src="/logo.png"
+              alt="MyExam logo"
+              className="h-10 w-10 rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-slate-200"
             />
             <div>
               <div className="flex items-center gap-2">
