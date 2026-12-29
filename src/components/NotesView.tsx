@@ -12,6 +12,7 @@ import {
 import { useMemo, useState } from 'react';
 import { CS_NOTES } from '../data/csNotes';
 import { GK_GS_NOTES } from '../data/gkGsNotes';
+import { IGNOU_EBOOKS_NOTES } from '../data/ignouEbooksNotes';
 import {
   CATEGORY_META,
   type CSNote,
@@ -22,7 +23,8 @@ interface NotesViewProps {
   onPracticeCategory: (category: MCQCategory) => void;
 }
 
-const ALL_NOTES: CSNote[] = [...CS_NOTES, ...GK_GS_NOTES];
+const ALL_CS_NOTES: CSNote[] = [...CS_NOTES, ...IGNOU_EBOOKS_NOTES];
+const ALL_NOTES: CSNote[] = [...ALL_CS_NOTES, ...GK_GS_NOTES];
 
 const NOTE_CATEGORIES: ('ALL' | MCQCategory)[] = [
   'ALL',
@@ -95,7 +97,7 @@ export function NotesView({ onPracticeCategory }: NotesViewProps) {
         {(
           [
             { id: 'all', label: `All (${ALL_NOTES.length})` },
-            { id: 'cs', label: `CS Notes (${CS_NOTES.length})` },
+            { id: 'cs', label: `CS Notes (${ALL_CS_NOTES.length})` },
             { id: 'gkgs', label: `GK & GS (${GK_GS_NOTES.length})` },
           ] as const
         ).map((tab) => (
