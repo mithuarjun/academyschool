@@ -141,7 +141,7 @@ export function SettingsView({
             onClick={() => {
               if (
                 window.confirm(
-                  'Reset MyExam to default starter questions and clear all history, bookmarks, mistakes, and saved settings?'
+                  'Reset Academy School to default starter questions and clear all history, bookmarks, mistakes, and saved settings?'
                 )
               ) {
                 onResetAll();

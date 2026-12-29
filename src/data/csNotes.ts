@@ -350,4 +350,53 @@ export const CS_NOTES: CSNote[] = [
     ],
     keywords: ['it 402', 'spreadsheet', 'excel', 'calc', 'goal seek', 'mail merge', 'count', 'counta', 'absolute', 'form', 'report', 'spiral', 'black-box', 'white-box', 'sdlc', 'testing'],
   },
+  {
+    id: 'note_exam_blueprint',
+    category: 'BPSC',
+    subject: 'Exam Blueprint',
+    title: 'BPSC TRE vs RPSC vs KVS/DSSSB Computer Teacher Pattern',
+    sourceBook: 'Official Exam Research (BPSC, RPSC/RSSB, KVS, DSSSB)',
+    summary:
+      'Side-by-side comparison of major Indian Computer Science teacher recruitment exams so you can target one unified preparation strategy.',
+    keyPoints: [
+      'BPSC TRE PGT CS (Bihar): 150 Q / 150 Marks / 2h 30m — Part I Language (30 Q, qualifying 30%), Part II GS (40 Q), Part III CS (80 Q). Watch for negative marking (0.33).',
+      'RPSC/RSSB Computer Instructor (Rajasthan): 2 Papers × 100 Q = 200 Marks (2h each), 1/3rd negative marking, 40% min qualifying each paper.',
+      'RPSC Senior CI extra topics: Compiler Design, Software Engineering, AI/ML, Python, Blockchain, and Network Security.',
+      'Core High-Weightage Overlap (All Exams): DBMS/SQL, OS, Computer Networks, DSA/Algorithms, COA/Digital Logic, C/C++/Python/Java OOP.',
+    ],
+    table: {
+      headers: ['Exam', 'Total Q / Marks', 'Negative', 'Min Qualify'],
+      rows: [
+        ['BPSC TRE PGT CS', '150 Q (80 CS + 40 GS + 30 Lang)', '0.33 (recent)', '30% in Lang'],
+        ['RPSC Basic CI', '200 Q (100 GK + 100 CS)', '1/3 mark', '40% each paper'],
+        ['RPSC Senior CI', '200 Q (100 GK + 100 Adv CS)', '1/3 mark', '40% each paper'],
+        ['STET Paper II CS', '150 Q (100 CS + 50 Pedagogy/GK)', 'None', '50% (Gen)'],
+      ],
+    },
+    examTraps: [
+      'With 1/3 negative marking, avoid random guessing — eliminate at least 2 wrong options first.',
+      'NCERT Class 11–12 CS (Python, SQL, Networks, Cyber Safety) is the #1 common base across BPSC, RPSC, KVS & DSSSB.',
+    ],
+    keywords: ['bpsc', 'rpsc', 'rajasthan', 'rssb', 'computer instructor', 'kvs', 'dsssb', 'stet', 'pattern', 'syllabus', 'negative marking', 'exam blueprint'],
+  },
+  {
+    id: 'note_pedagogy_emerging',
+    category: 'BPSC',
+    subject: 'Pedagogy & Emerging Tech',
+    title: 'CS Pedagogy, Cyber Safety, IoT & Blockchain (Short Notes)',
+    sourceBook: 'BPSC / RPSC / STET Quick Notes',
+    summary:
+      'Short revision bullets for non-core CS topics frequently asked in BPSC TRE, STET, and RPSC Computer Instructor papers.',
+    keyPoints: [
+      'CS Pedagogy: Bloom’s Taxonomy levels — Remember → Understand → Apply → Analyze → Evaluate → Create.',
+      'Cyber Security: Phishing (fake emails/sites), Ransomware (encrypts files for ransom), DoS/DDoS (floods server), SSL/TLS (HTTPS encryption).',
+      'CIA Triad: Confidentiality (authorized access only), Integrity (no tampering), Availability (uptime when needed).',
+      'IoT (Internet of Things): Physical devices + sensors + actuators communicating via MQTT/CoAP/Wi-Fi.',
+      'Blockchain: Decentralized, immutable distributed ledger using cryptographic hashes (SHA-256) and consensus (PoW/PoS).',
+    ],
+    examTraps: [
+      'Symmetric encryption (AES/DES) uses 1 shared key; Asymmetric (RSA) uses a Public + Private key pair.',
+    ],
+    keywords: ['pedagogy', 'bloom', 'cyber security', 'phishing', 'ransomware', 'ddos', 'cia triad', 'iot', 'mqtt', 'blockchain', 'sha-256', 'aes', 'rsa', 'encryption'],
+  },
 ];

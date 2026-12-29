@@ -289,7 +289,7 @@ export function ImportView({
           {/* Schema Reference */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Required MyExam JSON Schema
+              Required Academy School JSON Schema
             </h3>
             <pre className="mt-2.5 overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
               {SCHEMA_EXAMPLE}

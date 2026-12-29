@@ -112,11 +112,19 @@ export function Dashboard({
             </button>
             <button
               type="button"
+              onClick={() => onNavigate('notes')}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-amber-400"
+            >
+              <BookOpen className="h-4 w-4" />
+              Read Short Notes
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('import')}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500"
             >
               <Upload className="h-4 w-4" />
-              Import / AI Generate
+              Import / AI
             </button>
           </div>
         </div>
