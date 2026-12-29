@@ -25,8 +25,8 @@ public class MainActivity extends BridgeActivity {
         controller.setAppearanceLightStatusBars(true);
         controller.setAppearanceLightNavigationBars(true);
 
-        // Apply safe-area insets to the root content container so WebView never overlaps
-        // the status bar, camera cutout, or Android gesture / 3-button navigation bar.
+        // Pad only systemBars + displayCutout so WebView never overlaps status/nav bars
+        // without double-pushing fixed bars when the soft keyboard (IME) opens.
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
             contentView.setBackgroundColor(Color.WHITE);
@@ -34,10 +34,9 @@ public class MainActivity extends BridgeActivity {
                 Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                         | WindowInsetsCompat.Type.displayCutout()
-                        | WindowInsetsCompat.Type.ime()
                 );
                 v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
-                return WindowInsetsCompat.CONSUMED;
+                return windowInsets;
             });
         }
     }

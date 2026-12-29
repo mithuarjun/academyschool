@@ -27,15 +27,31 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
   const [online, setOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
+    const onFocusIn = (e: FocusEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        setKeyboardOpen(true);
+      }
+    };
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        const el = document.activeElement;
+        setKeyboardOpen(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement);
+      }, 120);
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
     };
   }, []);
 
@@ -111,35 +127,37 @@ export function Navbar({ activeTab, onTabChange, mistakeCount }: NavbarProps) {
         </div>
       </header>
 
-      {/* Mobile bottom tab bar (4 clean tabs!) */}
-      <nav
-        className="safe-bottom fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur md:hidden"
-        aria-label="Mobile navigation"
-      >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-          const isActive = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onTabChange(id)}
-              className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <div className="relative">
-                <Icon className="h-5 w-5" />
-                {id === 'mistakes' && mistakeCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
-                    {mistakeCount > 99 ? '99+' : mistakeCount}
-                  </span>
-                )}
-              </div>
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Mobile bottom tab bar (hidden automatically while keyboard is open) */}
+      {!keyboardOpen && (
+        <nav
+          className="safe-bottom fixed right-0 bottom-0 left-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur md:hidden"
+          aria-label="Mobile navigation"
+        >
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onTabChange(id)}
+                className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
+                  isActive ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className="h-5 w-5" />
+                  {id === 'mistakes' && mistakeCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
+                      {mistakeCount > 99 ? '99+' : mistakeCount}
+                    </span>
+                  )}
+                </div>
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 }
