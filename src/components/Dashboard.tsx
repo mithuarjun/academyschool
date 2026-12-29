@@ -1,15 +1,13 @@
 import {
   AlertCircle,
-  ArrowRight,
   Bookmark,
   BookOpen,
-  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
-  Database,
   Flame,
   Play,
   Timer,
-  Upload,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -53,19 +51,21 @@ export function Dashboard({
   onQuickStart,
   onNavigate,
 }: DashboardProps) {
+  const [showChapters, setShowChapters] = useState(false);
+  const [showChart, setShowChart] = useState(false);
+  const [chapterCategory, setChapterCategory] = useState<MCQCategory>('BPSC');
+
   const todaySeconds = studyLog[getTodayKey()] ?? 0;
   const goalSeconds = Math.max(60, dailyGoalMins * 60);
   const goalPct = Math.min(100, Math.round((todaySeconds / goalSeconds) * 100));
   const streakDays = getCurrentStreak(studyLog);
   const last7 = getLast7Days(studyLog);
   const maxDaySeconds = Math.max(goalSeconds, ...last7.map((d) => d.seconds), 60);
-  const totalQuestions = questions.length;
+
   const totalAnswered = attempts.reduce((sum, a) => sum + a.answeredCount, 0);
   const totalCorrect = attempts.reduce((sum, a) => sum + a.correctCount, 0);
   const overallAccuracy =
     totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : null;
-
-  const [chapterCategory, setChapterCategory] = useState<MCQCategory>('BPSC');
 
   const chaptersForCategory = useMemo(() => {
     const map = new Map<string, number>();
@@ -94,226 +94,193 @@ export function Dashboard({
   );
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-7 text-white shadow-sm sm:px-8 sm:py-8">
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-medium text-indigo-200 ring-1 ring-inset ring-indigo-400/30">
-              Offline-First • Zero Ads • No Login
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              BPSC TRE PGT Computer Science Prep
+    <div className="space-y-5">
+      {/* 1. Clean Hero Card */}
+      <section className="rounded-2xl bg-slate-900 p-5 text-white shadow-xs sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+              BPSC TRE • RPSC • STET Offline Prep
+            </p>
+            <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
+              Ready to study today?
             </h1>
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-              Practice MCQs organized across your exact study folders — BPSC, PW Notes,
-              ALGORITHAMS STET, IT 402, IGNOU, Python, and Semesters. Everything stays saved on
-              your device.
+            <p className="mt-0.5 text-xs text-slate-300">
+              {questions.length} MCQs • 30 short notes • English &amp; हिंदी GK/GS
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-2.5">
             <button
               type="button"
               onClick={() => onQuickStart('all', 'study')}
-              disabled={totalQuestions === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-400 disabled:opacity-50"
+              disabled={questions.length === 0}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-50"
             >
               <Play className="h-4 w-4" />
-              Study Mode
-            </button>
-            <button
-              type="button"
-              onClick={() => onQuickStart('all', 'exam')}
-              disabled={totalQuestions === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/20 transition hover:bg-white/20 disabled:opacity-50"
-            >
-              <Timer className="h-4 w-4" />
-              Timed Exam
+              Start Quiz
             </button>
             <button
               type="button"
               onClick={() => onNavigate('notes')}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-amber-400"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
             >
               <BookOpen className="h-4 w-4" />
-              Read Short Notes
+              Read Notes
             </button>
+          </div>
+        </div>
+
+        {/* Subtle secondary actions */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3.5 text-xs">
+          <button
+            type="button"
+            onClick={() => onQuickStart('all', 'exam')}
+            disabled={questions.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-medium text-slate-100 transition hover:bg-white/20"
+          >
+            <Timer className="h-3.5 w-3.5" />
+            Timed Exam
+          </button>
+          {bookmarkIds.length > 0 && (
             <button
               type="button"
-              onClick={() => onNavigate('import')}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500"
+              onClick={() => onQuickStart('bookmarks', 'study')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-medium text-amber-200 transition hover:bg-white/20"
             >
-              <Upload className="h-4 w-4" />
-              Import / AI
+              <Bookmark className="h-3.5 w-3.5" />
+              Saved ({bookmarkIds.length})
             </button>
-          </div>
+          )}
+          {overallAccuracy !== null && (
+            <span className="ml-auto text-[11px] text-slate-300">
+              Accuracy: <strong className="text-emerald-300">{overallAccuracy}%</strong>
+            </span>
+          )}
         </div>
-        <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-indigo-600/20 blur-3xl" />
       </section>
 
-      {/* KPI Cards */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wide">Question Bank</span>
-            <Database className="h-4 w-4 text-indigo-600" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{totalQuestions}</p>
-          <p className="mt-0.5 text-xs text-slate-500">Saved locally offline</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wide">Accuracy</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {overallAccuracy !== null ? `${overallAccuracy}%` : '—'}
-          </p>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {attempts.length} {attempts.length === 1 ? 'quiz' : 'quizzes'} completed
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('mistakes')}
-          className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-rose-300 hover:bg-rose-50/30"
-        >
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wide">Mistakes Pool</span>
-            <AlertCircle className="h-4 w-4 text-rose-600" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-rose-700">{mistakeIds.length}</p>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-rose-600">
-            Review weak spots <ArrowRight className="h-3 w-3" />
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onQuickStart('bookmarks', 'study')}
-          disabled={bookmarkIds.length === 0}
-          className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xs transition hover:border-amber-300 hover:bg-amber-50/30 disabled:cursor-default disabled:hover:border-slate-200 disabled:hover:bg-white"
-        >
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium uppercase tracking-wide">Bookmarked</span>
-            <Bookmark className="h-4 w-4 text-amber-500" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{bookmarkIds.length}</p>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {bookmarkIds.length > 0 ? 'Tap to practice saved items' : 'Star tricky questions'}
-          </p>
-        </button>
-      </section>
-
-      {/* Daily Study Hour Tracker */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Clock className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Daily Study Tracker</h2>
-              <p className="text-xs text-slate-500">
-                Today: <strong className="text-slate-900">{formatStudyDuration(todaySeconds)}</strong> /{' '}
-                {formatStudyDuration(goalSeconds)} ({goalPct}%)
-              </p>
-            </div>
-          </div>
-
+      {/* 2. Compact Daily Study Tracker Bar */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700 ring-1 ring-orange-200">
-              <Flame className="h-3.5 w-3.5" />
-              {streakDays}d streak
+            <Clock className="h-4 w-4 text-indigo-600" />
+            <span className="text-xs font-bold text-slate-900">
+              Today: {formatStudyDuration(todaySeconds)}
+            </span>
+            <span className="text-xs text-slate-400">/ {formatStudyDuration(goalSeconds)}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-700">
+              <Flame className="h-3 w-3" />
+              {streakDays}d
             </span>
             <select
               value={dailyGoalMins}
               onChange={(e) => onChangeDailyGoal(Number(e.target.value))}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 focus:outline-none"
               aria-label="Daily study goal"
             >
-              <option value={30}>Goal: 30m</option>
-              <option value={60}>Goal: 1h</option>
-              <option value={120}>Goal: 2h</option>
-              <option value={180}>Goal: 3h</option>
-              <option value={240}>Goal: 4h</option>
-              <option value={360}>Goal: 6h</option>
+              <option value={30}>30m</option>
+              <option value={60}>1h</option>
+              <option value={120}>2h</option>
+              <option value={180}>3h</option>
+              <option value={240}>4h</option>
             </select>
+            <button
+              type="button"
+              onClick={() => setShowChart((s) => !s)}
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Toggle 7-day chart"
+            >
+              {showChart ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
           </div>
         </div>
 
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
           <div
             className="h-full rounded-full bg-indigo-600 transition-all duration-500"
             style={{ width: `${goalPct}%` }}
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-7 gap-2 text-center">
-          {last7.map((d) => {
-            const pct = Math.max(4, Math.round((d.seconds / maxDaySeconds) * 100));
-            return (
-              <div key={d.key} className="flex flex-col items-center gap-1">
-                <div className="flex h-12 w-full items-end justify-center rounded-lg bg-slate-50 px-1 pt-1">
-                  <div
-                    className={`w-full max-w-[18px] rounded-t-sm transition-all ${
-                      d.label === 'Today' ? 'bg-indigo-600' : d.seconds > 0 ? 'bg-emerald-500' : 'bg-slate-200'
-                    }`}
-                    style={{ height: `${pct}%` }}
-                    title={`${d.label}: ${formatStudyDuration(d.seconds)}`}
-                  />
+        {showChart && (
+          <div className="mt-4 grid grid-cols-7 gap-2 text-center">
+            {last7.map((d) => {
+              const pct = Math.max(4, Math.round((d.seconds / maxDaySeconds) * 100));
+              return (
+                <div key={d.key} className="flex flex-col items-center gap-1">
+                  <div className="flex h-12 w-full items-end justify-center rounded-lg bg-slate-50 px-1 pt-1">
+                    <div
+                      className={`w-full max-w-[16px] rounded-t-sm ${
+                        d.label === 'Today'
+                          ? 'bg-indigo-600'
+                          : d.seconds > 0
+                            ? 'bg-emerald-500'
+                            : 'bg-slate-200'
+                      }`}
+                      style={{ height: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-slate-500">{d.label}</span>
                 </div>
-                <span className="text-[10px] font-medium text-slate-500">{d.label}</span>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* Study Categories */}
-      <section className="space-y-4">
-        <div className="flex items-end justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Source &amp; Subject Categories</h2>
-            <p className="text-sm text-slate-500">
-              Launch a focused Study or timed Exam session from any folder.
-            </p>
+      {/* Mistakes quick pill (only when present) */}
+      {mistakeIds.length > 0 && (
+        <button
+          type="button"
+          onClick={() => onQuickStart('mistakes', 'study')}
+          className="flex w-full items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-left transition hover:bg-rose-100/70"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 text-rose-600" />
+            <span className="text-xs font-bold text-rose-900">
+              Review {mistakeIds.length} Missed {mistakeIds.length === 1 ? 'Question' : 'Questions'}
+            </span>
           </div>
-        </div>
+          <span className="text-xs font-semibold text-rose-700">Practice →</span>
+        </button>
+      )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* 3. Simple Subject Grid */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+          Choose Subject
+        </h2>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {MCQ_CATEGORIES.map((cat) => {
             const meta = CATEGORY_META[cat];
             const count = categoryCounts[cat];
             return (
               <div
                 key={cat}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 hover:shadow-sm"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs transition hover:border-slate-300"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${meta.bg} ${meta.color} ${meta.border}`}
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
-                      {meta.label}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-500">
-                      {count} {count === 1 ? 'MCQ' : 'MCQs'}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-sm text-slate-600">{meta.subtitle}</p>
+                  <span
+                    className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-bold ${meta.bg} ${meta.color} ${meta.border}`}
+                  >
+                    {meta.label}
+                  </span>
+                  <p className="mt-1.5 text-[11px] font-medium text-slate-500">
+                    {count} {count === 1 ? 'MCQ' : 'MCQs'}
+                  </p>
                 </div>
 
-                <div className="mt-5 flex items-center gap-2">
+                <div className="mt-3 flex gap-1.5">
                   <button
                     type="button"
                     disabled={count === 0}
                     onClick={() => onQuickStart('category', 'study', cat)}
-                    className="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                    className="flex-1 rounded-lg bg-slate-900 py-1.5 text-[11px] font-semibold text-white transition hover:bg-indigo-600 disabled:bg-slate-200 disabled:text-slate-400"
                   >
                     Study
                   </button>
@@ -321,7 +288,7 @@ export function Dashboard({
                     type="button"
                     disabled={count === 0}
                     onClick={() => onQuickStart('category', 'exam', cat)}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+                    className="flex-1 rounded-lg border border-slate-200 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:text-slate-300"
                   >
                     Exam
                   </button>
@@ -332,69 +299,56 @@ export function Dashboard({
         </div>
       </section>
 
-      {/* Chapter-wise Practice Browser */}
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* 4. Collapsible Chapter-wise Picker */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <button
+          type="button"
+          onClick={() => setShowChapters((s) => !s)}
+          className="flex w-full items-center justify-between px-4 py-3.5 text-left"
+        >
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Chapter-wise MCQ Practice</h2>
-            <p className="text-sm text-slate-500">
-              Pick any subject folder and jump straight into a single chapter.
-            </p>
+            <h2 className="text-sm font-bold text-slate-900">Chapter-wise Practice</h2>
+            <p className="text-[11px] text-slate-500">Tap to pick a single topic or chapter</p>
           </div>
-          <select
-            value={chapterCategory}
-            onChange={(e) => setChapterCategory(e.target.value as MCQCategory)}
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-          >
-            {MCQ_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat} ({categoryCounts[cat]})
-              </option>
-            ))}
-          </select>
-        </div>
+          {showChapters ? (
+            <ChevronUp className="h-4 w-4 text-slate-500" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-slate-500" />
+          )}
+        </button>
 
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {chaptersForCategory.map(([topic, count]) => (
-            <button
-              key={topic}
-              type="button"
-              onClick={() => onQuickStart('category', 'study', chapterCategory, topic)}
-              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50"
+        {showChapters && (
+          <div className="space-y-3 border-t border-slate-100 p-4">
+            <select
+              value={chapterCategory}
+              onChange={(e) => setChapterCategory(e.target.value as MCQCategory)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
             >
-              <span className="truncate text-xs font-semibold text-slate-800">{topic}</span>
-              <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-slate-200">
-                {count}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+              {MCQ_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat} ({categoryCounts[cat]})
+                </option>
+              ))}
+            </select>
 
-      {/* Mistakes Callout */}
-      {mistakeIds.length > 0 && (
-        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-            <div>
-              <h3 className="text-sm font-bold text-rose-900">
-                You have {mistakeIds.length} missed{' '}
-                {mistakeIds.length === 1 ? 'question' : 'questions'} ready for revision
-              </h3>
-              <p className="text-xs text-rose-700">
-                Re-attempting mistakes in Study Mode clears them once you answer correctly.
-              </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {chaptersForCategory.map(([topic, count]) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => onQuickStart('category', 'study', chapterCategory, topic)}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50"
+                >
+                  <span className="truncate text-xs font-semibold text-slate-800">{topic}</span>
+                  <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-slate-200">
+                    {count}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onQuickStart('mistakes', 'study')}
-            className="shrink-0 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500"
-          >
-            Start Mistakes Review
-          </button>
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 }
