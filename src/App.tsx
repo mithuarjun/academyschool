@@ -219,6 +219,7 @@ export function App() {
             {activeTab === 'history' && (
               <HistoryView
                 attempts={attempts}
+                questions={questions}
                 onClearHistory={() => setAttempts([])}
               />
             )}
