@@ -5,14 +5,19 @@ import {
   ChevronDown,
   ChevronUp,
   Code2,
+  ExternalLink,
+  FileText,
+  FolderOpen,
   HelpCircle,
   Play,
   Search,
   Sparkles,
+  Video,
   X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CS_NOTES } from '../data/csNotes';
+import { DRIVE_LIBRARY } from '../data/driveLibrary';
 import { GK_GS_NOTES } from '../data/gkGsNotes';
 import { IGNOU_EBOOKS_NOTES } from '../data/ignouEbooksNotes';
 import {
@@ -54,7 +59,7 @@ const QUICK_CHIPS = [
 ];
 
 export function NotesView({ questions, onPracticeCategory }: NotesViewProps) {
-  const [section, setSection] = useState<'all' | 'cs' | 'gkgs'>('all');
+  const [section, setSection] = useState<'all' | 'cs' | 'gkgs' | 'drive'>('all');
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | MCQCategory>('ALL');
   const [expandedId, setExpandedId] = useState<string>(CS_NOTES[0]?.id ?? '');
@@ -187,12 +192,13 @@ export function NotesView({ questions, onPracticeCategory }: NotesViewProps) {
       </div>
 
       {/* Section Switcher */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200 bg-slate-100 p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1">
         {(
           [
             { id: 'all', label: `All (${ALL_NOTES.length})` },
             { id: 'cs', label: `CS (${ALL_CS_NOTES.length})` },
-            { id: 'gkgs', label: `GK & GS (${GK_GS_NOTES.length})` },
+            { id: 'gkgs', label: `GK/GS (${GK_GS_NOTES.length})` },
+            { id: 'drive', label: 'Drive' },
           ] as const
         ).map((tab) => (
           <button
@@ -213,7 +219,85 @@ export function NotesView({ questions, onPracticeCategory }: NotesViewProps) {
         ))}
       </div>
 
-      {/* Category Filter Pills */}
+      {/* Drive Library View (Mobile-Only Direct Access) */}
+      {section === 'drive' ? (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs leading-relaxed text-indigo-950">
+            <strong>Direct Google Drive Access (No PC Needed):</strong> Tap any folder, PDF, or
+            video below to open it right inside your phone’s Google Drive app or browser.
+          </div>
+
+          {Array.from(
+            new Set(
+              DRIVE_LIBRARY.filter((item) =>
+                !normalizedQuery
+                  ? true
+                  : `${item.label} ${item.group} ${item.note ?? ''}`
+                      .toLowerCase()
+                      .includes(normalizedQuery)
+              ).map((i) => i.group)
+            )
+          ).map((group) => {
+            const items = DRIVE_LIBRARY.filter(
+              (item) =>
+                item.group === group &&
+                (!normalizedQuery ||
+                  `${item.label} ${item.group} ${item.note ?? ''}`
+                    .toLowerCase()
+                    .includes(normalizedQuery))
+            );
+            return (
+              <section key={group} className="space-y-2">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  {group}
+                </h2>
+                <div className="space-y-2">
+                  {items.map((item) => (
+                    <a
+                      key={item.id}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                            item.type === 'folder'
+                              ? 'bg-amber-50 text-amber-600'
+                              : item.type === 'video'
+                                ? 'bg-rose-50 text-rose-600'
+                                : 'bg-indigo-50 text-indigo-600'
+                          }`}
+                        >
+                          {item.type === 'folder' ? (
+                            <FolderOpen className="h-4 w-4" />
+                          ) : item.type === 'video' ? (
+                            <Video className="h-4 w-4" />
+                          ) : (
+                            <FileText className="h-4 w-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-slate-900">
+                            {item.label}
+                          </p>
+                          {item.note && (
+                            <p className="text-[11px] text-slate-500">{item.note}</p>
+                          )}
+                        </div>
+                      </div>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-slate-400" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          {/* Category Filter Pills */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {NOTE_CATEGORIES.map((cat) => {
           const active = selectedCategory === cat;
@@ -422,6 +506,8 @@ export function NotesView({ questions, onPracticeCategory }: NotesViewProps) {
             })}
           </div>
         </section>
+      )}
+        </>
       )}
     </div>
   );
