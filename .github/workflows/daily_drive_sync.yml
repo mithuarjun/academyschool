@@ -1,0 +1,60 @@
+name: Daily Drive PDF to MCQ Sync
+
+on:
+  schedule:
+    # Runs automatically every day at 06:00 AM IST (00:30 UTC)
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      folder_url:
+        description: 'Google Drive folder URL (shared/anyone with link)'
+        required: true
+        default: 'https://drive.google.com/drive/folders/1RoXVcjJyI68m-hOyiHUIDU0YKr1BxcA4'
+      category:
+        description: 'Target category (BPSC, GK GS, PW Notes, ALGORITHAMS STET, IT 402, IGNOU, Python, Semesters)'
+        required: false
+        default: 'BPSC'
+      limit:
+        description: 'Max new PDFs to process today'
+        required: false
+        default: '2'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-mcqs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install google-genai pypdf gdown
+
+      - name: Extract PDFs from Drive and generate MCQs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/drive_to_mcqs_gemini.py \
+            --folder-url "${{ github.event.inputs.folder_url || 'https://drive.google.com/drive/folders/1RoXVcjJyI68m-hOyiHUIDU0YKr1BxcA4' }}" \
+            --category "${{ github.event.inputs.category || 'BPSC' }}" \
+            --limit "${{ github.event.inputs.limit || '2' }}" \
+            --count 10
+
+      - name: Commit newly generated MCQs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/dailySyncedQuestions.json scripts/.gemini_sync_state.json || true
+          if git diff --cached --quiet; then
+            echo "No new MCQs to commit."
+          else
+            git commit -m "chore: daily Drive PDF -> MCQ auto-sync"
+            git push
+          fi
