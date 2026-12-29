@@ -222,9 +222,21 @@ export function NotesView({ questions, onPracticeCategory }: NotesViewProps) {
       {/* Drive Library View (Mobile-Only Direct Access) */}
       {section === 'drive' ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs leading-relaxed text-indigo-950">
-            <strong>Direct Google Drive Access (No PC Needed):</strong> Tap any folder, PDF, or
-            video below to open it right inside your phone’s Google Drive app or browser.
+          <div className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs leading-relaxed text-indigo-950">
+            <div>
+              <strong>Direct Google Drive Access (No PC Needed):</strong> Tap any folder, PDF, or
+              video below to open it right inside your phone’s Google Drive app or browser.
+            </div>
+            <a
+              href="https://github.com/mithuarjun/academyschool/actions/workflows/daily_drive_sync.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-600"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+              Generate New MCQs via GitHub Workflow
+              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+            </a>
           </div>
 
           {Array.from(
